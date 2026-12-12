@@ -1,0 +1,121 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap&subset=latin-ext");
+
+:root {
+  --tinta: #14233c;
+  --stol: #dde5ee;
+  --papir: #fdfdfb;
+  --signal: #f5c400;
+  --greska: #b3261e;
+  --prigusena: #55657d;
+  --sans: "Bricolage Grotesque", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+html, body, .stApp, .stApp p, .stApp label, .stApp input, .stApp h1, .stApp h2, .stApp h3 {
+  font-family: var(--sans);
+}
+
+/* Skloni Streamlit podnožje; zaglavlje ostaje zbog dugmeta bočne trake. */
+footer, [data-testid="stDecoration"] { display: none; }
+[data-testid="stHeader"] { background: transparent; }
+.block-container { max-width: 62rem; padding-top: 3rem; }
+
+/* Naslov: šifra varijante je tipografski potez stranice. */
+.naslov { display: flex; align-items: baseline; gap: 1.1rem; flex-wrap: wrap; margin: 0; }
+.naslov .sifra {
+  font-weight: 800;
+  font-size: clamp(3.5rem, 9vw, 6rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--tinta);
+}
+.naslov h1 {
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0;
+  padding: 0;
+}
+.opis { max-width: 52ch; color: var(--prigusena); font-size: 1.05rem; line-height: 1.5; margin: 0.9rem 0 1.6rem; }
+
+/* Polja za unos */
+[data-testid="stNumberInput"] label p { font-weight: 600; }
+[data-testid="stNumberInput"] [data-baseweb="input"] {
+  border-radius: 6px;
+  border: 1.5px solid var(--tinta);
+  background: #fff;
+}
+[data-testid="stNumberInput"] input { font-family: var(--mono); font-weight: 600; }
+[data-testid="stNumberInput"] [data-baseweb="input"]:focus-within {
+  box-shadow: 0 0 0 3px var(--signal);
+}
+
+/* Bočna traka */
+[data-testid="stSidebar"] label p { font-size: 1rem; }
+
+/* Račun */
+.racun-okvir {
+  filter: drop-shadow(0 10px 14px rgba(20, 35, 60, 0.18));
+  padding-bottom: 2px;
+}
+.racun {
+  --zub: 16px;
+  position: relative;
+  background: var(--papir);
+  color: var(--tinta);
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  padding: 1.6rem 1.4rem calc(1.6rem + var(--zub));
+  border-top: 6px solid var(--tinta);
+  /* nazubljen donji rub, kao otkinut račun */
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zub) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zub) 100%;
+  animation: stampa 0.45s ease-out both;
+}
+.zaglavlje { display: grid; gap: 0.2rem; padding-bottom: 0.9rem; margin-bottom: 0.9rem; border-bottom: 2px dashed var(--tinta); }
+.zaglavlje strong { font-family: var(--sans); font-size: 1.15rem; font-weight: 800; }
+.zaglavlje span { color: var(--prigusena); font-size: 0.8rem; }
+
+.red { display: flex; align-items: baseline; gap: 0.4rem; padding: 0.22rem 0; }
+.red .n { flex: 0 1 auto; }
+.red .d { flex: 1 1 1rem; border-bottom: 2px dotted var(--prigusena); transform: translateY(-0.25em); min-width: 1rem; }
+.red .v { font-weight: 600; text-align: right; white-space: nowrap; }
+
+.ukupno { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 2px dashed var(--tinta); display: grid; gap: 0.15rem; }
+.ukupno span { font-family: var(--sans); font-weight: 600; }
+.ukupno strong { font-size: clamp(2rem, 5vw, 2.7rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.03em; word-break: break-word; }
+.ukupno small { font-size: 0.9rem; font-weight: 400; letter-spacing: 0; color: var(--prigusena); }
+
+/* Upozorenje: žuti marker preko računa */
+.marker {
+  margin: 1rem 0 0;
+  padding: 0.35rem 0.6rem;
+  background: var(--signal);
+  color: var(--tinta);
+  font-family: var(--sans);
+  font-weight: 600;
+  transform: rotate(-1deg);
+  box-shadow: 0 2px 0 rgba(20, 35, 60, 0.15);
+}
+
+/* Greška: storno račun */
+.storno { border-top-color: var(--greska); }
+.storno-naslov { margin: 0; font-family: var(--sans); font-weight: 800; font-size: 1.3rem; color: var(--greska); }
+.storno-poruka { margin: 0.5rem 0 0; line-height: 1.5; }
+
+@keyframes stampa {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(-6px); }
+  to { clip-path: inset(0 0 0 0); transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .racun { animation: none; }
+}
+@media (max-width: 640px) {
+  .block-container { padding-top: 2rem; }
+  .racun { padding-inline: 1rem; }
+}
+
+.graf-naslov { font-family: var(--sans); font-weight: 800; font-size: 1.4rem; letter-spacing: -0.01em; margin: 2rem 0 0.4rem; padding: 0; }
+[data-testid="stExpander"] { border: 1.5px solid var(--tinta); border-radius: 6px; background: #f4f7fa; }
