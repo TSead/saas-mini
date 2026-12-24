@@ -105,6 +105,30 @@ Zadane vrijednosti su pravila iz zadatka. Iste granice vrijede i za postavke.
 | V05 | cijena narednih stranica | 0,15 KM | 0–1.000.000 KM |
 | V06 | naknada po kilometru | 0,35 KM | 0–1.000.000 KM |
 
+## Baza podataka (Supabase / PostgreSQL)
+
+Aplikacija koristi Supabase PostgreSQL bazu podataka za trajno spremanje obračuna i prikaz historije posljednjih 20 zapisa (od najnovijeg prema najstarijem). Struktura tabele `public.obracuni` nalazi se u datoteci `schema.sql`:
+
+- `id` — automatski generisani primarni ključ (`bigint`)
+- `created_at` — vrijeme spremanja obračuna (`timestamptz`, UTC)
+- `varijanta` — šifra varijante (npr. `V04`)
+- `ulazi` — JSONB objekt s ulaznim podacima (za V04: `{"korisnika": 6}`)
+- `rezultati` — JSONB objekt s izračunatim vrijednostima (mjesečna cijena i stavke obračuna)
+
+Row Level Security (RLS) je uključen na tabeli bez javnih politika pristupa. Pristup bazi se vrši isključivo sa serverske strane putem Streamlit Cloud Secrets postavki (`SUPABASE_URL` i `SUPABASE_KEY`). Tajni ključevi se ne čuvaju u repozitoriju.
+
+*(Napomena: u `schema.sql` su eksplicitno dodane minimalne `SELECT` i `INSERT` dozvole za `service_role` kako bi serverski ključ mogao raditi s tabelom dok RLS ostaje uključen.)*
+
+## Rezultati testova (V04 — Softverska pretplata)
+
+| Testni slučaj | Ulaz (`korisnika`) | Očekivani rezultat | Status |
+| :--- | :--- | :--- | :--- |
+| Redovni primjer | `6` | `50 KM/mjesečno` | Prošlo — spremljeno i vidljivo u historiji i Table Editoru |
+| Granični slučaj | `3` | `29 KM/mjesečno` | Prošlo — spremljeno i vidljivo na vrhu historije |
+| Nevažeći unos | `0`, `-3`, `2.5` | Poruka o grešci, bez upisa u bazu | Prošlo — zapis nije kreiran |
+
+Trajnost podataka je provjerena otvaranjem objavljene aplikacije u privatnom prozoru preglednika bez prijave: sačuvani obračuni ostaju dostupni u tabeli historije.
+
 ## Objava
 
 Aplikacija se može hostati na bilo kojem servisu koji pokreće Python proces (`streamlit run app.py`).
