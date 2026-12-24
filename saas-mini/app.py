@@ -22,12 +22,9 @@ def kljuc_polja(varijanta: Varijanta, polje: Polje) -> str:
 
 
 def prikazi_polje(varijanta: Varijanta, polje: Polje) -> float | int:
-    """Prikaže number_input čije granice dolaze iz opisa polja."""
     tip = int if polje.cijeli_broj else float
     return st.number_input(
         f"{polje.naziv} ({polje.jedinica})",
-        min_value=tip(polje.minimum),
-        max_value=tip(polje.maksimum),
         value=tip(polje.zadano),
         step=tip(polje.korak),
         key=kljuc_polja(varijanta, polje),
