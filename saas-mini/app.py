@@ -6,6 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from baza import dohvati_historiju, povezi_bazu, sacuvaj_obracun
 from grafikon import napravi_grafikon
 from obracun import VARIJANTE, ZADANA_VARIJANTA, GreskaUnosa, Polje, Varijanta
 from prikaz import greska_html, racun_html
@@ -83,14 +84,31 @@ def main() -> None:
             rezultat = varijanta.izracunaj(unos, postavke)
             graf = varijanta.krivulja(unos, postavke)
         except GreskaUnosa as greska:
-            html = greska_html(varijanta, str(greska), vrijeme)
+            st.markdown(greska_html(varijanta, str(greska), vrijeme), unsafe_allow_html=True)
         else:
-            html = racun_html(varijanta, rezultat, vrijeme)
-        st.markdown(html, unsafe_allow_html=True)
+            st.markdown(racun_html(varijanta, rezultat, vrijeme), unsafe_allow_html=True)
+            if st.button("Sačuvaj obračun", key=f"{sifra}-sacuvaj", width="stretch"):
+                try:
+                    db = povezi_bazu()
+                    sacuvaj_obracun(db, varijanta.sifra, unos, rezultat)
+                    st.success("Obračun je sačuvan.")
+                except Exception:
+                    st.error("Spremanje nije uspjelo.")
 
     if graf is not None:
         st.markdown(f'<h2 class="graf-naslov">{escape(graf.naslov)}</h2>', unsafe_allow_html=True)
         st.altair_chart(napravi_grafikon(graf), width="stretch")
+
+    st.subheader("Historija obračuna")
+    try:
+        db = povezi_bazu()
+        zapisi = dohvati_historiju(db, varijanta.sifra, limit=20)
+        if zapisi:
+            st.dataframe(zapisi, width="stretch")
+        else:
+            st.info("Još nema sačuvanih obračuna za ovu varijantu.")
+    except Exception:
+        st.error("Historija trenutno nije dostupna.")
 
 
 main()
